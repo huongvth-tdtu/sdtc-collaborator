@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
+import CreateAccount from './CreateAccount';
 import './App.css';
 
 type Profile = {
@@ -1133,6 +1134,9 @@ export default function App() {
               Lưu cấu hình
             </button>
           </section>
+        )}
+              {tab === 'settings' && isAdmin && (
+          <CreateAccount onCreated={() => loadAll()} />
         )}
       </main>
 
