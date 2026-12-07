@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import CreateAccount from './CreateAccount';
+import ChangePassword from './ChangePassword';
 import './App.css';
 
 type Profile = {
@@ -608,7 +609,7 @@ export default function App() {
             <strong>{profile.full_name}</strong>
             <small>{isAdmin ? 'Quản trị viên' : 'CTV'}</small>
           </div>
-
+          <ChangePassword />
           <button className="secondary-btn" onClick={logout} disabled={busy}>
             Đăng xuất
           </button>
