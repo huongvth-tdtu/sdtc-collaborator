@@ -1,0 +1,182 @@
+import { useCallback, useEffect, useState } from 'react';
+import { supabase } from './supabase';
+import CreateAccount from './CreateAccount';
+
+type Ctv = {
+  id: string;
+  full_name: string;
+  email: string | null;
+  active: boolean;
+};
+
+type Props = {
+  onChanged: () => void | Promise<void>;
+};
+
+export default function ManageAccounts({ onChanged }: Props) {
+  const [list, setList] = useState<Ctv[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState('');
+  const [confirmId, setConfirmId] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, full_name, email, active')
+      .eq('role', 'staff')
+      .order('full_name');
+
+    if (error) {
+      setError(error.message);
+    } else {
+      setList((data ?? []) as Ctv[]);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function act(action: 'lock' | 'unlock' | 'delete', ctv: Ctv) {
+    if (busyId) return;
+    setBusyId(ctv.id);
+    setError('');
+    setNotice('');
+
+    try {
+      const { error } = await supabase.functions.invoke('manage-user', {
+        body: { action, user_id: ctv.id },
+      });
+
+      if (error) {
+        let message = error.message;
+        const ctx = (error as { context?: Response }).context;
+        if (ctx && typeof ctx.json === 'function') {
+          try {
+            const body = await ctx.json();
+            if (body?.error) message = body.error;
+          } catch {
+            // giữ nguyên thông báo mặc định
+          }
+        }
+        throw new Error(message);
+      }
+
+      setConfirmId('');
+      setNotice(
+        action === 'delete'
+          ? `Đã xóa vĩnh viễn ${ctv.full_name}`
+          : action === 'lock'
+            ? `Đã khóa tài khoản ${ctv.full_name}`
+            : `Đã mở khóa tài khoản ${ctv.full_name}`
+      );
+
+      await load();
+      await onChanged();
+    } catch (e) {
+      setError((e as Error).message || 'Không thực hiện được');
+    } finally {
+      setBusyId('');
+    }
+  }
+
+  return (
+    <>
+      <CreateAccount
+        onCreated={async () => {
+          await load();
+          await onChanged();
+        }}
+      />
+
+      <section className="panel">
+        <h2>Danh sách CTV</h2>
+
+        {loading && <p className="muted">Đang tải...</p>}
+        {!loading && !list.length && <p className="muted">Chưa có CTV nào.</p>}
+
+        {error && <div className="error-box">{error}</div>}
+        {notice && <div className="success-box">{notice}</div>}
+
+        {list.map((c) => (
+          <div
+            key={c.id}
+            style={{
+              borderTop: '1px solid #dfe6ef',
+              padding: '12px 0',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 10,
+                flexWrap: 'wrap',
+              }}
+            >
+              <div>
+                <strong>{c.full_name}</strong>
+                <br />
+                <small className="muted">
+                  {(c.email ?? '').split('@')[0] || '(chưa có tên đăng nhập)'}
+                  {' · '}
+                  {c.active ? 'Đang hoạt động' : 'Đã khóa'}
+                </small>
+              </div>
+
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  className="secondary-btn"
+                  type="button"
+                  disabled={!!busyId}
+                  onClick={() => act(c.active ? 'lock' : 'unlock', c)}
+                >
+                  {busyId === c.id ? 'Đang xử lý...' : c.active ? 'Khóa' : 'Mở khóa'}
+                </button>
+
+                <button
+                  className="secondary-btn"
+                  type="button"
+                  disabled={!!busyId}
+                  onClick={() => setConfirmId(confirmId === c.id ? '' : c.id)}
+                >
+                  Xóa
+                </button>
+              </div>
+            </div>
+
+            {confirmId === c.id && (
+              <div className="error-box" style={{ marginTop: 10 }}>
+                Xóa vĩnh viễn <strong>{c.full_name}</strong>? Toàn bộ đăng ký và
+                điểm danh của người này sẽ mất và không khôi phục được. Nếu chỉ
+                muốn họ ngừng dùng app, hãy bấm Khóa thay vì Xóa.
+                <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
+                  <button
+                    className="primary-btn"
+                    type="button"
+                    disabled={!!busyId}
+                    onClick={() => act('delete', c)}
+                  >
+                    Xóa vĩnh viễn
+                  </button>
+                  <button
+                    className="secondary-btn"
+                    type="button"
+                    disabled={!!busyId}
+                    onClick={() => setConfirmId('')}
+                  >
+                    Hủy
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </section>
+    </>
+  );
+}
