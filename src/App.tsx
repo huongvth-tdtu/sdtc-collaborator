@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
-import CreateAccount from './CreateAccount';
+import ManageAccounts from './ManageAccounts';
 import ChangePassword from './ChangePassword';
 import PushButton from './PushButton';
 import './App.css';
@@ -1139,7 +1139,7 @@ export default function App() {
           </section>
         )}
               {tab === 'settings' && isAdmin && (
-          <CreateAccount onCreated={() => loadAll()} />
+              <ManageAccounts onChanged={() => loadAll()} />
         )}
       </main>
 
