@@ -31,6 +31,7 @@ export default function WeekOff({
   const [offs, setOffs] = useState<OffRow[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
   const [registeredIds, setRegisteredIds] = useState<string[]>([]);
+  const [prevOff, setPrevOff] = useState<string[]>([]);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -48,6 +49,9 @@ export default function WeekOff({
     }
 
     setOffs((offQuery.data ?? []) as OffRow[]);
+
+    const prev = await supabase.rpc('off_prev_week_users', { p_week: weekId });
+    setPrevOff(((prev.data ?? []) as unknown as string[]).map(String));
 
     if (isAdmin) {
       const [p, r] = await Promise.all([
@@ -115,6 +119,12 @@ export default function WeekOff({
           <p key={o.user_id} style={{ margin: '4px 0' }}>
             {nameOf(o.user_id)}
             {o.reason ? <span className="muted"> · {o.reason}</span> : null}
+            {prevOff.includes(o.user_id) && (
+              <span style={{ color: '#c4500a', fontWeight: 700 }}>
+                {' '}
+                ⚠ Xin off 2 tuần liên tiếp
+              </span>
+            )}
           </p>
         ))}
 
@@ -150,6 +160,13 @@ export default function WeekOff({
             có thể hủy xin off hoặc đăng ký ca bên dưới.
           </p>
 
+          {prevOff.includes(userId) && (
+            <div className="error-box">
+              Cảnh báo: bạn đã xin off 2 tuần liên tiếp, admin sẽ được thông
+              báo.
+            </div>
+          )}
+
           {open && !published && (
             <button
               className="secondary-btn"
@@ -169,11 +186,18 @@ export default function WeekOff({
       ) : (
         <>
           <p className="muted">
-            Tuần này bạn không thể trực? Bấm xin off để quản lý biết bạn nghỉ
+            Tuần này bạn không thể trực? Bấm xin off để admin biết bạn nghỉ
             chứ không phải quên đăng ký.
           </p>
 
-          <label>Lý do (không bắt buộc)</label>
+          {prevOff.includes(userId) && (
+            <div className="error-box">
+              Lưu ý: tuần trước bạn đã xin off. Nếu xin off tiếp, bạn sẽ bị
+              cảnh báo vì off 2 tuần liên tiếp.
+            </div>
+          )}
+
+          <label>Lý do (bắt buộc)</label>
           <input
             value={reason}
             maxLength={300}
@@ -184,7 +208,7 @@ export default function WeekOff({
           <button
             className="secondary-btn"
             type="button"
-            disabled={busy}
+            disabled={busy || !reason.trim()}
             onClick={() =>
               run(
                 () =>
