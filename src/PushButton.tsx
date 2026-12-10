@@ -237,13 +237,23 @@ export default function PushButton() {
           lời nhắc đăng ký.
         </p>
         <button
-          className="secondary-btn"
-          type="button"
-          disabled={busy}
-          onClick={disable}
-        >
-          Tắt thông báo
-        </button>
+  className="secondary-btn"
+  type="button"
+  disabled={busy}
+  style={{
+    backgroundColor: '#ffffff',
+    color: '#dc2626',
+    border: '1px solid #dc2626',
+    marginTop: '15px',
+    width: 'auto',
+    padding: '7px 16px',
+    fontSize: '12px',
+    borderRadius: '6px',
+  }}
+  onClick={disable}
+>
+  Tắt thông báo
+</button>
       </>
     );
   } else {
