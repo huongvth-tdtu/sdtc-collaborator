@@ -1104,7 +1104,10 @@ export default function App() {
 
         {tab === 'settings' && isAdmin && (
           <section className="panel">
-            <h2>Cấu hình điểm danh GPS</h2>
+            <details>
+            <summary style={{ cursor: 'pointer', fontSize: 18, fontWeight: 700 }}>
+              Cấu hình điểm danh GPS (bấm để mở)
+            </summary>
 
             <p className="muted">
               {settings?.office_lat != null && settings?.office_lng != null
@@ -1148,6 +1151,7 @@ export default function App() {
             >
               Lưu cấu hình
             </button>
+               </details>
           </section>
         )}
               {tab === 'settings' && isAdmin && (
