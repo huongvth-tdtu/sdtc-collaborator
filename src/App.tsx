@@ -907,7 +907,9 @@ export default function App() {
                         <button
                           className="primary-btn"
                           disabled={
-                            busy || !selected.length || !week.registration_open
+                            busy ||
+                            (!selected.length && !editing) ||
+                            !week.registration_open
                           }
                           onClick={submit}
                         >
