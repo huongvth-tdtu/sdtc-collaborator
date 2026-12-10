@@ -3,6 +3,7 @@ import { supabase } from './supabase';
 import ManageAccounts from './ManageAccounts';
 import ChangePassword from './ChangePassword';
 import PushButton from './PushButton';
+import WeekOff from './WeekOff';
 import './App.css';
 
 type Profile = {
@@ -705,7 +706,17 @@ export default function App() {
               <h2>Lịch đăng ký hằng tuần</h2>
               <p className="muted">Mở: 17h thứ Sáu · Đóng: 17h thứ Bảy</p>
             </section>
-
+              {week && (
+              <WeekOff
+                weekId={week.id}
+                open={week.registration_open}
+                published={week.published}
+                isAdmin={isAdmin}
+                registered={own.length > 0}
+                userId={profile?.id ?? ''}
+              />
+            )}
+            
             {week && (
               <section className="panel">
                 <div className="page-heading">
