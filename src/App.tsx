@@ -5,6 +5,7 @@ import ChangePassword from './ChangePassword';
 import PushButton from './PushButton';
 import WeekOff from './WeekOff';
 import './App.css';
+import './theme.css';
 
 type Profile = {
   id: string;
