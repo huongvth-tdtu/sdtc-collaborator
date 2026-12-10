@@ -884,17 +884,47 @@ export default function App() {
                 {!isAdmin && !week.published && (
                   <div className="actions">
                     {own.length > 0 ? (
-                      <p className="muted">Đã đăng ký {own.length} ca</p>
+                      <>
+                        <p className="muted">Đã đăng ký {own.length} ca</p>
+                        {week.registration_open && (
+                          <button
+                            className="secondary-btn"
+                            disabled={busy}
+                            onClick={() => {
+                              setSelected(
+                                own.map((r) => `${r.day_of_week}-${r.shift_id}`)
+                              );
+                              setEditing(true);
+                            }}
+                          >
+                            Sửa đăng ký
+                          </button>
+                        )}
+                      </>
                     ) : (
-                      <button
-                        className="primary-btn"
-                        disabled={
-                          busy || !selected.length || !week.registration_open
-                        }
-                        onClick={submit}
-                      >
-                        Xác nhận {selected.length} ca
-                      </button>
+                      <>
+                        <button
+                          className="primary-btn"
+                          disabled={
+                            busy || !selected.length || !week.registration_open
+                          }
+                          onClick={submit}
+                        >
+                          {editing ? 'Lưu thay đổi' : 'Xác nhận'} {selected.length} ca
+                        </button>
+                        {editing && (
+                          <button
+                            className="secondary-btn"
+                            disabled={busy}
+                            onClick={() => {
+                              setEditing(false);
+                              setSelected([]);
+                            }}
+                          >
+                            Hủy
+                          </button>
+                        )}
+                      </>
                     )}
                   </div>
                 )}
