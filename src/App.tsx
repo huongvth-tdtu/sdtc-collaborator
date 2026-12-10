@@ -796,7 +796,7 @@ export default function App() {
                           const item = editing
                             ? undefined
                             : items.find((r) => r.user_id === profile.id);
-                          );
+                       
 
                           return (
                             <button
