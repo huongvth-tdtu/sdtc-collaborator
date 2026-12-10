@@ -146,6 +146,7 @@ export default function App() {
   const [lat, setLat] = useState('');
   const [lng, setLng] = useState('');
   const [radius, setRadius] = useState('100');
+  const [editing, setEditing] = useState(false);
 
   const isAdmin = profile?.role === 'admin';
   const week = weeks.find((w) => w.id === weekId);
@@ -154,7 +155,7 @@ export default function App() {
 
   const approved = weekRegs.filter((r) => r.status === 'approved');
 
-  const own = weekRegs.filter((r) => r.user_id === profile?.id);
+  const own = editing ? [] : weekRegs.filter((r) => r.user_id === profile?.id);
 
   function getAttendance(id: string) {
     return attendance.find((a) => a.registration_id === id);
@@ -349,25 +350,17 @@ export default function App() {
       return;
 
     await run(async () => {
-      const rows = selected.map((key) => {
-        const [day, shift] = key.split('-').map(Number);
-
-        return {
-          user_id: profile.id,
-          week_id: weekId,
-          day_of_week: day,
-          shift_id: shift,
-          status: 'pending',
-        };
+      const { error } = await supabase.rpc('replace_my_registrations', {
+        p_week: weekId,
+        p_slots: selected,
       });
-
-      const { error } = await supabase.from('registrations').insert(rows);
 
       if (error) throw error;
 
       setSelected([]);
+      setEditing(false);
       await loadAll();
-      setMessage('Đã gửi đăng ký lịch trực');
+      setMessage('Đã lưu đăng ký lịch trực');
     });
   }
 
