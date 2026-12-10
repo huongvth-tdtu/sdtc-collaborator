@@ -303,16 +303,23 @@ export default function PushButton() {
             {error && <div className="error-box">{error}</div>}
 
             <button
-              className="secondary-btn"
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                setOpen(false);
-                setError('');
-              }}
-            >
-              Đóng
-            </button>
+  className="secondary-btn"
+  type="button"
+  disabled={busy}
+  style={{
+    backgroundColor: '#10365d',
+    color: '#ffffff',
+    border: '1px solid #10365d',
+    marginTop: '15px',
+    width: '100%',
+  }}
+  onClick={() => {
+    setOpen(false);
+    setError('');
+  }}
+>
+  Đóng
+</button>
           </div>
         </div>
       )}
