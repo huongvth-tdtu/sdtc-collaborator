@@ -793,8 +793,9 @@ export default function App() {
                             );
                           }
 
-                          const item = items.find(
-                            (r) => r.user_id === profile.id
+                          const item = editing
+                            ? undefined
+                            : items.find((r) => r.user_id === profile.id);
                           );
 
                           return (
