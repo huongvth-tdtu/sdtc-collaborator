@@ -263,14 +263,24 @@ export default function PushButton() {
           Bật thông báo để nhận lịch trực chính thức và lời nhắc đăng ký ngay
           trên điện thoại.
         </p>
-        <button
-          className="primary-btn"
-          type="button"
-          disabled={busy}
-          onClick={enable}
-        >
-          {busy ? 'Đang bật...' : 'Bật thông báo'}
-        </button>
+       <button
+  className="primary-btn"
+  type="button"
+  disabled={busy}
+  style={{
+    backgroundColor: '#ffffff',
+    color: '#16a34a',
+    border: '1px solid #16a34a',
+    marginTop: '15px',
+    width: 'auto',
+    padding: '7px 16px',
+    fontSize: '12px',
+    borderRadius: '6px',
+  }}
+  onClick={enable}
+>
+  {busy ? 'Đang bật...' : 'Bật thông báo'}
+</button>
       </>
     );
   }
