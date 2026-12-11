@@ -156,7 +156,23 @@ export default function App() {
   const approved = weekRegs.filter((r) => r.status === 'approved');
 
   const own = editing ? [] : weekRegs.filter((r) => r.user_id === profile?.id);
+  const nowStamp = `${todayVN()} ${new Date().toLocaleTimeString('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    hour: '2-digit',
+    minute: '2-digit',
+  })}`;
 
+  const nextShift = regs
+    .filter((r) => r.user_id === profile?.id && isOfficial(r))
+    .map((r) => ({
+      r,
+      s: shifts.find((x) => x.id === r.shift_id)!,
+      date: getDate(r),
+    }))
+    .filter((x) => x.s && `${x.date} ${x.s.end}` > nowStamp)
+    .sort((a, b) =>
+      `${a.date} ${a.s.start}`.localeCompare(`${b.date} ${b.s.start}`)
+    )[0];
   function getAttendance(id: string) {
     return attendance.find((a) => a.registration_id === id);
   }
@@ -700,7 +716,22 @@ export default function App() {
               <h2>Lịch đăng ký hằng tuần</h2>
               <p className="muted">Mở: 17h thứ Sáu · Đóng: 17h thứ Bảy</p>
             </section>
-              {week && (
+                        {!isAdmin && nextShift && (
+              <div className="next-card">
+                <small>Ca tiếp theo của bạn</small>
+                <h2>
+                  {days[nextShift.r.day_of_week - 1]} ·{' '}
+                  {displayDate(nextShift.date).slice(0, 5)}
+                </h2>
+                <div className="big">
+                  {nextShift.s.start} – {nextShift.s.end}
+                </div>
+                <div className="sub">
+                  Ca {nextShift.s.id} · vào tab Điểm danh để check-in
+                </div>
+              </div>
+            )}  
+            {week && (
               <WeekOff
                 weekId={week.id}
                 open={week.registration_open}
