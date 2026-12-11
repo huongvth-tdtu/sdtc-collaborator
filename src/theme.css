@@ -141,3 +141,15 @@ input:focus, select:focus { border-color: var(--accent); }
   flex: none;
 }
 .avatar.off { background: #eef1f5; color: #8b99ac; }
+/* Cửa sổ trong đầu trang (chuông, đổi mật khẩu) giữ màu bình thường */
+.account .panel { color: var(--navy); }
+.account .panel .secondary-btn {
+  background: #fff;
+  color: var(--navy);
+  border-color: #b9c6d8;
+}
+.account .panel .primary-btn {
+  background: var(--accent-strong);
+  color: #fff;
+}
+.account .panel small { color: var(--muted); }
