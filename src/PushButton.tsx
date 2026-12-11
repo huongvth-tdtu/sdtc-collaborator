@@ -236,7 +236,7 @@ export default function PushButton() {
           Thông báo đang bật trên thiết bị này. Bạn sẽ nhận được lịch trực và
           lời nhắc đăng ký.
         </p>
-        <div style={{ marginTop: 15 }}>
+        <div style={{ marginTop: 15, marginRight: 8, display: 'inline-block' }}>
           <button
             className="secondary-btn"
             type="button"
@@ -255,7 +255,7 @@ export default function PushButton() {
           Bật thông báo để nhận lịch trực chính thức và lời nhắc đăng ký ngay
           trên điện thoại.
         </p>
-       <div style={{ marginTop: 15 }}>
+       <div style={{ marginTop: 15, marginRight: 8, display: 'inline-block' }}>
           <button
             className="primary-btn"
             type="button"
@@ -306,7 +306,7 @@ export default function PushButton() {
 
                        {error && <div className="error-box">{error}</div>}
 
-            <div style={{ marginTop: 15 }}>
+            <div style={{ marginTop: 15, display: 'inline-block' }}>
             <button
               className="secondary-btn"
               type="button"
