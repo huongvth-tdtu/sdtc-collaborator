@@ -118,7 +118,17 @@ export default function ManageAccounts({ onChanged }: Props) {
                 flexWrap: 'wrap',
               }}
             >
-              <div>
+                           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span className={`avatar${c.active ? '' : ' off'}`}>
+                  {c.full_name
+                    .trim()
+                    .split(/\s+/)
+                    .slice(-2)
+                    .map((w) => w[0])
+                    .join('')
+                    .toUpperCase()}
+                </span>
+                <div>
                 <strong>{c.full_name}</strong>
                 <br />
                 <small className="muted">
