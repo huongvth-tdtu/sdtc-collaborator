@@ -236,24 +236,16 @@ export default function PushButton() {
           Thông báo đang bật trên thiết bị này. Bạn sẽ nhận được lịch trực và
           lời nhắc đăng ký.
         </p>
-        <button
-  className="secondary-btn"
-  type="button"
-  disabled={busy}
-  style={{
-    backgroundColor: '#ffffff',
-    color: '#dc2626',
-    border: '1px solid #dc2626',
-    marginTop: '15px',
-    width: 'auto',
-    padding: '7px 16px',
-    fontSize: '12px',
-    borderRadius: '6px',
-  }}
-  onClick={disable}
->
-  Tắt thông báo
-</button>
+        <div style={{ marginTop: 15 }}>
+          <button
+            className="secondary-btn"
+            type="button"
+            disabled={busy}
+            onClick={disable}
+          >
+            Tắt thông báo
+          </button>
+        </div>
       </>
     );
   } else {
@@ -263,24 +255,16 @@ export default function PushButton() {
           Bật thông báo để nhận lịch trực chính thức và lời nhắc đăng ký ngay
           trên điện thoại.
         </p>
-       <button
-  className="primary-btn"
-  type="button"
-  disabled={busy}
-  style={{
-    backgroundColor: '#ffffff',
-    color: '#16a34a',
-    border: '1px solid #16a34a',
-    marginTop: '15px',
-    width: 'auto',
-    padding: '7px 16px',
-    fontSize: '12px',
-    borderRadius: '6px',
-  }}
-  onClick={enable}
->
-  {busy ? 'Đang bật...' : 'Bật thông báo'}
-</button>
+       <div style={{ marginTop: 15 }}>
+          <button
+            className="primary-btn"
+            type="button"
+            disabled={busy}
+            onClick={enable}
+          >
+            {busy ? 'Đang bật...' : 'Bật thông báo'}
+          </button>
+        </div>
       </>
     );
   }
@@ -322,21 +306,11 @@ export default function PushButton() {
 
                        {error && <div className="error-box">{error}</div>}
 
+            <div style={{ marginTop: 15 }}>
             <button
               className="secondary-btn"
               type="button"
               disabled={busy}
-              style={{
-                backgroundColor: '#10365d',
-                color: '#ffffff',
-                border: '1px solid #10365d',
-                marginTop: '15px',
-                marginLeft: '8px',
-                width: 'auto',
-                padding: '7px 16px',
-                fontSize: '12px',
-                borderRadius: '6px',
-              }}
               onClick={() => {
                 setOpen(false);
                 setError('');
@@ -344,6 +318,7 @@ export default function PushButton() {
             >
               Đóng
             </button>
+          </div>
           </div>
         </div>
       )}
