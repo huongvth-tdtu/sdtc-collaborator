@@ -137,7 +137,7 @@ export default function ManageAccounts({ onChanged }: Props) {
                   {c.active ? 'Đang hoạt động' : 'Đã khóa'}
                 </small>
               </div>
-
+            </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button
                   className="secondary-btn"
