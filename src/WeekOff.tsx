@@ -107,6 +107,21 @@ export default function WeekOff({
 
     return (
       <section className="panel">
+               <div className="stat-row">
+          <div className="stat-tile">
+            <b>{registeredIds.length}</b>
+            <span>Đã đăng ký</span>
+          </div>
+          <div className="stat-tile">
+            <b>{offs.length}</b>
+            <span>Xin off</span>
+          </div>
+          <div className="stat-tile warn">
+            <b>{waiting.length}</b>
+            <span>Chưa phản hồi</span>
+          </div>
+        </div>
+
         <h2>Xin off và chưa phản hồi</h2>
 
         {error && <div className="error-box">{error}</div>}
