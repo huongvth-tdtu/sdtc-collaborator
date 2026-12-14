@@ -22,6 +22,12 @@ export default function ManageAccounts({ onChanged }: Props) {
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [newPass, setNewPass] = useState<{
+    name: string;
+    username: string;
+    password: string;
+  } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
@@ -42,14 +48,16 @@ export default function ManageAccounts({ onChanged }: Props) {
     void load();
   }, [load]);
 
-  async function act(action: 'lock' | 'unlock' | 'delete', ctv: Ctv) {
+  async function act(action: 'lock' | 'unlock' | 'delete' | 'reset', ctv: Ctv) {
     if (busyId) return;
     setBusyId(ctv.id);
     setError('');
     setNotice('');
+    setNewPass(null);
+    setCopied(false);
 
     try {
-      const { error } = await supabase.functions.invoke('manage-user', {
+      const { data, error } = await supabase.functions.invoke('manage-user', {
         body: { action, user_id: ctv.id },
       });
 
@@ -68,8 +76,17 @@ export default function ManageAccounts({ onChanged }: Props) {
       }
 
       setConfirmId('');
+      if (action === 'reset') {
+        setNewPass({
+          name: ctv.full_name,
+          username: (ctv.email ?? '').split('@')[0],
+          password: String(data?.password ?? ''),
+        });
+      }
       setNotice(
-        action === 'delete'
+        action === 'reset'
+          ? ''
+          : action === 'delete'
           ? `Đã xóa vĩnh viễn ${ctv.full_name}`
           : action === 'lock'
             ? `Đã khóa tài khoản ${ctv.full_name}`
@@ -136,6 +153,45 @@ export default function ManageAccounts({ onChanged }: Props) {
 
         {error && <div className="error-box">{error}</div>}
         {notice && <div className="success-box">{notice}</div>}
+        {newPass && (
+          <div className="success-box">
+            Mật khẩu mới của <strong>{newPass.name}</strong>
+            <br />
+            Tên đăng nhập: <strong>{newPass.username}</strong>
+            <br />
+            Mật khẩu:{' '}
+            <strong style={{ fontSize: 20, letterSpacing: 1 }}>
+              {newPass.password}
+            </strong>
+            <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
+              <button
+                className="secondary-btn"
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(newPass.password);
+                    setCopied(true);
+                  } catch {
+                    // không sao chép được thì tự chép tay
+                  }
+                }}
+              >
+                {copied ? 'Đã sao chép' : 'Sao chép mật khẩu'}
+              </button>
+              <button
+                className="secondary-btn"
+                type="button"
+                onClick={() => setNewPass(null)}
+              >
+                Đóng
+              </button>
+            </div>
+            <small>
+              Mật khẩu chỉ hiện một lần, hãy gửi cho CTV ngay. CTV có thể tự
+              đổi lại trong app.
+            </small>
+          </div>
+        )}
 
         <div style={{ marginTop: 8 }}>
           {shown.map((c) => {
@@ -207,12 +263,50 @@ export default function ManageAccounts({ onChanged }: Props) {
                         type="button"
                         disabled={!!busyId}
                         onClick={() =>
+                          setConfirmId(
+                            confirmId === 'reset:' + c.id ? '' : 'reset:' + c.id
+                          )
+                        }
+                      >
+                        Cấp lại mật khẩu
+                      </button>
+
+                      <button
+                        className="secondary-btn"
+                        type="button"
+                        disabled={!!busyId}
+                        onClick={() =>
                           setConfirmId(confirmId === c.id ? '' : c.id)
                         }
                       >
                         Xóa
                       </button>
                     </div>
+
+                    {confirmId === 'reset:' + c.id && (
+                      <div className="error-box" style={{ marginTop: 10 }}>
+                        Cấp lại mật khẩu cho <strong>{c.full_name}</strong>?
+                        Mật khẩu cũ sẽ không dùng được nữa.
+                        <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
+                          <button
+                            className="primary-btn"
+                            type="button"
+                            disabled={!!busyId}
+                            onClick={() => act('reset', c)}
+                          >
+                            {busyId === c.id ? 'Đang xử lý...' : 'Cấp lại'}
+                          </button>
+                          <button
+                            className="secondary-btn"
+                            type="button"
+                            disabled={!!busyId}
+                            onClick={() => setConfirmId('')}
+                          >
+                            Hủy
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
                     {confirmId === c.id && (
                       <div className="error-box" style={{ marginTop: 10 }}>
