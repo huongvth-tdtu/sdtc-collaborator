@@ -4,6 +4,7 @@ import ManageAccounts from './ManageAccounts';
 import ChangePassword from './ChangePassword';
 import PushButton from './PushButton';
 import WeekOff from './WeekOff';
+import Report from './Report';
 import './App.css';
 import './theme.css';
 
@@ -633,8 +634,13 @@ export default function App() {
           ['calendar', 'Lịch trực'],
           ['attendance', 'Điểm danh'],
           ['report', 'Thống kê'],
-          ...(isAdmin ? [['settings', 'Cài đặt']] : []),
-        ].map(([id, name]) => (
+          ...(isAdmin
+            ? [
+                ['payroll', 'Báo cáo'],
+                ['settings', 'Cài đặt'],
+              ]
+            : []),
+    ].map(([id, name]) => (
           <button
             key={id}
             disabled={busy}
@@ -656,6 +662,7 @@ export default function App() {
                   attendance: 'Điểm danh GPS',
                   report: 'Thống kê ca trực',
                   settings: 'Cài đặt hệ thống',
+                  payroll: 'Báo cáo giờ làm',
                 }[tab]
               }
             </h1>
@@ -676,8 +683,8 @@ export default function App() {
 
         {message && <div className="success-box">{message}</div>}
 
-        {tab !== 'settings' && (
-          <section className="panel week-panel">
+        {tab !== 'settings' && tab !== 'payroll' && (
+      <section className="panel week-panel">
             <div>
               <label>Tuần làm việc</label>
               <select
@@ -1165,7 +1172,7 @@ export default function App() {
             </section>
           </>
         )}
-
+{tab === 'payroll' && isAdmin && <Report />}
         {tab === 'settings' && isAdmin && (
           <section className="panel">
             <details>
