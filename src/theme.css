@@ -178,3 +178,24 @@ select {
 .panel div[style*="flex: 1"] {
   min-width: 0;
 }
+/* Thanh tab 5 mục vừa màn hình điện thoại */
+@media (max-width: 640px) {
+  .navigation {
+    gap: 2px;
+    padding: 5px;
+  }
+  .navigation button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 11px 2px;
+    font-size: 12.5px;
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 380px) {
+  .navigation button {
+    font-size: 11.5px;
+  }
+}
