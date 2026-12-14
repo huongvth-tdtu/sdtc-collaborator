@@ -546,7 +546,12 @@ export default function App() {
         ? r.week_id === weekId
         : r.user_id === profile?.id && getDate(r) === todayVN())
   );
-
+  const attendanceCards = isAdmin
+    ? attendanceRegs
+    : attendanceRegs
+        .slice()
+        .sort((x, y) => x.shift_id - y.shift_id)
+        .slice(0, 1);
   if (loading) {
     return <div className="login-page">Đang tải SDTC Collab+...</div>;
   }
@@ -976,17 +981,25 @@ export default function App() {
             )}
 
             <div className="attendance-grid">
-              {attendanceRegs.map((r) => {
+              {attendanceCards.map((r) => {
                 const a = getAttendance(r.id);
                 const s = shifts.find((x) => x.id === r.shift_id)!;
-
+                const dayShifts = isAdmin
+                  ? [s]
+                  : attendanceRegs
+                      .map((x) => shifts.find((y) => y.id === x.shift_id)!)
+                      .sort((p, q) => p.id - q.id);
+                const startT = dayShifts[0].start;
+                const endT = dayShifts[dayShifts.length - 1].end;
                 const status = a?.status || 'scheduled';
 
                 return (
                   <article className="attendance-card" key={r.id}>
                     <div className="page-heading">
                       <strong>
-                        {isAdmin ? getName(r.user_id) : `Ca ${r.shift_id}`}
+                        {isAdmin
+                          ? getName(r.user_id)
+                          : `Ca ${dayShifts.map((x) => x.id).join(', ')}`}
                       </strong>
 
                       <span className={`status ${status}`}>
@@ -995,7 +1008,7 @@ export default function App() {
                     </div>
 
                     <h2>
-                      {s.start} – {s.end}
+                      {startT} – {endT}
                     </h2>
 
                     <p className="muted">{displayDate(getDate(r))}</p>
