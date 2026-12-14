@@ -994,8 +994,103 @@ export default function App() {
               <div className="empty">Không có ca trực chính thức</div>
             )}
 
+            {isAdmin &&
+              Array.from(new Set(attendanceCards.map((r) => getDate(r)))).map(
+                (d) => {
+                  const dayRegs = attendanceCards.filter(
+                    (r) => getDate(r) === d
+                  );
+                  return (
+                    <details
+                      key={d}
+                      open={d === todayVN()}
+                      style={{ borderTop: '1px solid #dfe6ef' }}
+                    >
+                      <summary
+                        style={{
+                          cursor: 'pointer',
+                          padding: '12px 0',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {displayDate(d)}{' '}
+                        <span className="muted" style={{ fontWeight: 400 }}>
+                          · {dayRegs.length} ca
+                        </span>
+                      </summary>
+
+                      {dayRegs.map((r) => {
+                        const a = getAttendance(r.id);
+                        const s = shifts.find((x) => x.id === r.shift_id)!;
+                        const status = a?.status || 'scheduled';
+                        return (
+                          <details
+                            key={r.id}
+                            style={{
+                              border: '1px solid #dfe6ef',
+                              borderRadius: 12,
+                              padding: '8px 12px',
+                              marginBottom: 8,
+                            }}
+                          >
+                            <summary
+                              style={{
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 8,
+                                flexWrap: 'wrap',
+                              }}
+                            >
+                              <strong style={{ flex: '1 1 140px' }}>
+                                {getName(r.user_id)}
+                              </strong>
+                              <small className="muted">
+                                {s.start}–{s.end}
+                              </small>
+                              <span className={`status ${status}`}>
+                                {statusNames[status]}
+                              </span>
+                            </summary>
+
+                            <div className="time-grid" style={{ marginTop: 10 }}>
+                              <div>
+                                <small>Check-in</small>
+                                <strong>{displayTime(a?.check_in)}</strong>
+                              </div>
+                              <div>
+                                <small>Check-out</small>
+                                <strong>{displayTime(a?.check_out)}</strong>
+                              </div>
+                            </div>
+
+                            {a?.is_late && <p className="late">Đi trễ</p>}
+
+                            <select
+                              disabled={busy}
+                              value={status}
+                              onChange={(e) => adminMark(r.id, e.target.value)}
+                            >
+                              {Object.entries(statusNames).map(
+                                ([key, value]) => (
+                                  <option key={key} value={key}>
+                                    {value}
+                                  </option>
+                                )
+                              )}
+                            </select>
+
+                            {a?.note && <p className="muted">{a.note}</p>}
+                          </details>
+                        );
+                      })}
+                    </details>
+                  );
+                }
+              )}
+
             <div className="attendance-grid">
-              {attendanceCards.map((r) => {
+              {(isAdmin ? [] : attendanceCards).map((r) => {
                 const a = getAttendance(r.id);
                 const s = shifts.find((x) => x.id === r.shift_id)!;
                 const dayShifts = isAdmin
