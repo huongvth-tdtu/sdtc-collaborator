@@ -153,3 +153,28 @@ input:focus, select:focus { border-color: var(--accent); }
   color: #fff;
 }
 .account .panel small { color: var(--muted); }
+/* Ô chọn ngày, tháng, giờ gọn trong khung (iPhone) */
+input[type="date"],
+input[type="month"],
+input[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 46px;
+  text-align: left;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="month"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+input,
+select {
+  min-height: 46px;
+}
+.panel div[style*="flex: 1"] {
+  min-width: 0;
+}
