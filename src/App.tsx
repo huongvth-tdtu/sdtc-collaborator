@@ -275,13 +275,7 @@ export default function App() {
     setWeeks(list);
 
     setWeekId((old) =>
-      list.some((w) => w.id === old)
-        ? old
-        : list.find((w) => w.registration_open)?.id ||
-          list.find((w) => w.start_date <= todayVN() && w.end_date >= todayVN())
-            ?.id ||
-          list[0]?.id ||
-          ''
+      list.some((w) => w.id === old) ? old : list[0]?.id || ''
     );
 
     setRegs((results[1].data || []) as Registration[]);
