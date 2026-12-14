@@ -18,6 +18,8 @@ export default function ManageAccounts({ onChanged }: Props) {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState('');
   const [confirmId, setConfirmId] = useState('');
+  const [openId, setOpenId] = useState('');
+  const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -83,109 +85,167 @@ export default function ManageAccounts({ onChanged }: Props) {
     }
   }
 
+  const q = query.trim().toLowerCase();
+  const shown = q
+    ? list.filter(
+        (c) =>
+          c.full_name.toLowerCase().includes(q) ||
+          (c.email ?? '').toLowerCase().includes(q)
+      )
+    : list;
+
   return (
     <>
-      <CreateAccount
-        onCreated={async () => {
-          await load();
-          await onChanged();
-        }}
-      />
+      <details style={{ marginBottom: 20 }}>
+        <summary
+          className="panel"
+          style={{
+            cursor: 'pointer',
+            fontSize: 18,
+            fontWeight: 700,
+            marginBottom: 0,
+          }}
+        >
+          Tạo tài khoản CTV (bấm để mở)
+        </summary>
+        <div style={{ marginTop: 12 }}>
+          <CreateAccount
+            onCreated={async () => {
+              await load();
+              await onChanged();
+            }}
+          />
+        </div>
+      </details>
 
       <section className="panel">
-        <h2>Danh sách CTV</h2>
+        <h2>Danh sách CTV ({list.length})</h2>
+
+        <input
+          value={query}
+          placeholder="Tìm theo tên hoặc tên đăng nhập"
+          onChange={(e) => setQuery(e.target.value)}
+        />
 
         {loading && <p className="muted">Đang tải...</p>}
-        {!loading && !list.length && <p className="muted">Chưa có CTV nào.</p>}
+        {!loading && !shown.length && (
+          <p className="muted" style={{ marginTop: 12 }}>
+            {list.length ? 'Không tìm thấy CTV nào.' : 'Chưa có CTV nào.'}
+          </p>
+        )}
 
         {error && <div className="error-box">{error}</div>}
         {notice && <div className="success-box">{notice}</div>}
 
-        {list.map((c) => (
-          <div
-            key={c.id}
-            style={{
-              borderTop: '1px solid #dfe6ef',
-              padding: '12px 0',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: 10,
-                flexWrap: 'wrap',
-              }}
-            >
-                           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span className={`avatar${c.active ? '' : ' off'}`}>
-                  {c.full_name
-                    .trim()
-                    .split(/\s+/)
-                    .slice(-2)
-                    .map((w) => w[0])
-                    .join('')
-                    .toUpperCase()}
-                </span>
-                <div>
-                <strong>{c.full_name}</strong>
-                <br />
-                <small className="muted">
-                  {(c.email ?? '').split('@')[0] || '(chưa có tên đăng nhập)'}
-                  {' · '}
-                  {c.active ? 'Đang hoạt động' : 'Đã khóa'}
-                </small>
-              </div>
-            </div>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ marginTop: 8 }}>
+          {shown.map((c) => {
+            const isOpen = openId === c.id;
+            return (
+              <div key={c.id} style={{ borderTop: '1px solid #dfe6ef' }}>
                 <button
-                  className="secondary-btn"
                   type="button"
-                  disabled={!!busyId}
-                  onClick={() => act(c.active ? 'lock' : 'unlock', c)}
+                  onClick={() => {
+                    setOpenId(isOpen ? '' : c.id);
+                    setConfirmId('');
+                  }}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '10px 0',
+                    background: 'none',
+                    border: 0,
+                    textAlign: 'left',
+                    color: 'inherit',
+                  }}
                 >
-                  {busyId === c.id ? 'Đang xử lý...' : c.active ? 'Khóa' : 'Mở khóa'}
+                  <span className={`avatar${c.active ? '' : ' off'}`}>
+                    {c.full_name
+                      .trim()
+                      .split(/\s+/)
+                      .slice(-2)
+                      .map((w) => w[0])
+                      .join('')
+                      .toUpperCase()}
+                  </span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <strong>{c.full_name}</strong>
+                    <br />
+                    <small className="muted">
+                      {c.active ? 'Đang hoạt động' : 'Đã khóa'}
+                    </small>
+                  </span>
+                  <span aria-hidden="true">{isOpen ? '▴' : '▾'}</span>
                 </button>
 
-                <button
-                  className="secondary-btn"
-                  type="button"
-                  disabled={!!busyId}
-                  onClick={() => setConfirmId(confirmId === c.id ? '' : c.id)}
-                >
-                  Xóa
-                </button>
-              </div>
-            </div>
+                {isOpen && (
+                  <div style={{ padding: '0 0 12px 52px' }}>
+                    <p className="muted" style={{ marginBottom: 8 }}>
+                      Tên đăng nhập:{' '}
+                      <strong>
+                        {(c.email ?? '').split('@')[0] || '(chưa có)'}
+                      </strong>
+                    </p>
 
-            {confirmId === c.id && (
-              <div className="error-box" style={{ marginTop: 10 }}>
-                Xóa vĩnh viễn <strong>{c.full_name}</strong>? Toàn bộ đăng ký và
-                điểm danh của người này sẽ mất và không khôi phục được. Nếu chỉ
-                muốn họ ngừng dùng app, hãy bấm Khóa thay vì Xóa.
-                <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
-                  <button
-                    className="primary-btn"
-                    type="button"
-                    disabled={!!busyId}
-                    onClick={() => act('delete', c)}
-                  >
-                    Xóa vĩnh viễn
-                  </button>
-                  <button
-                    className="secondary-btn"
-                    type="button"
-                    disabled={!!busyId}
-                    onClick={() => setConfirmId('')}
-                  >
-                    Hủy
-                  </button>
-                </div>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <button
+                        className="secondary-btn"
+                        type="button"
+                        disabled={!!busyId}
+                        onClick={() => act(c.active ? 'lock' : 'unlock', c)}
+                      >
+                        {busyId === c.id
+                          ? 'Đang xử lý...'
+                          : c.active
+                            ? 'Khóa'
+                            : 'Mở khóa'}
+                      </button>
+
+                      <button
+                        className="secondary-btn"
+                        type="button"
+                        disabled={!!busyId}
+                        onClick={() =>
+                          setConfirmId(confirmId === c.id ? '' : c.id)
+                        }
+                      >
+                        Xóa
+                      </button>
+                    </div>
+
+                    {confirmId === c.id && (
+                      <div className="error-box" style={{ marginTop: 10 }}>
+                        Xóa vĩnh viễn <strong>{c.full_name}</strong>? Toàn bộ
+                        đăng ký, điểm danh và giờ bù của người này sẽ mất và
+                        không khôi phục được. Nếu chỉ muốn họ ngừng dùng app,
+                        hãy bấm Khóa thay vì Xóa.
+                        <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
+                          <button
+                            className="primary-btn"
+                            type="button"
+                            disabled={!!busyId}
+                            onClick={() => act('delete', c)}
+                          >
+                            Xóa vĩnh viễn
+                          </button>
+                          <button
+                            className="secondary-btn"
+                            type="button"
+                            disabled={!!busyId}
+                            onClick={() => setConfirmId('')}
+                          >
+                            Hủy
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        ))}
+            );
+          })}
+        </div>
       </section>
     </>
   );
