@@ -549,6 +549,13 @@ export default function App() {
   );
   const attendanceCards = isAdmin
     ? attendanceRegs
+        .slice()
+        .sort(
+          (x, y) =>
+            getDate(x).localeCompare(getDate(y)) ||
+            x.shift_id - y.shift_id ||
+            getName(x.user_id).localeCompare(getName(y.user_id), 'vi')
+        )
     : attendanceRegs
         .slice()
         .sort((x, y) => x.shift_id - y.shift_id)
