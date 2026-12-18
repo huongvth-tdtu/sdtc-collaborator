@@ -58,15 +58,17 @@ function hm(v: string) {
   });
 }
 
-function csvCell(v: string | number) {
-  const s = String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+function tsvCell(v: string | number) {
+  return String(v).replace(/[\t\r\n]+/g, ' ');
 }
 
+// Xuất UTF-16 có BOM, phân cách bằng Tab: Excel (mọi vùng/ngôn ngữ) mở ra đúng tiếng Việt.
 function download(name: string, lines: (string | number)[][]) {
-  const text =
-    'sep=,\n' + lines.map((l) => l.map(csvCell).join(',')).join('\n');
-  const blob = new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' });
+  const text = lines.map((l) => l.map(tsvCell).join('\t')).join('\r\n');
+  const buf = new Uint16Array(text.length + 1);
+  buf[0] = 0xfeff;
+  for (let i = 0; i < text.length; i++) buf[i + 1] = text.charCodeAt(i);
+  const blob = new Blob([buf], { type: 'text/csv;charset=utf-16le' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
