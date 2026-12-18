@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from './supabase';
+import { saveBlob } from './xlsx';
+import { buildTimesheet, type TimesheetPerson } from './timesheet';
 
 type Row = {
   user_id: string;
@@ -218,6 +220,36 @@ export default function Report() {
     }
   }
 
+  function exportTimesheet() {
+    const persons: TimesheetPerson[] = list.map((s) => {
+      const days = s.days.map((d) => ({
+        date: d.date,
+        inT: hm(d.inT),
+        outT: hm(d.outT),
+        min: d.min,
+        bonus: false,
+      }));
+      for (const b of s.bonuses) {
+        const add = toMin(b.end_time) - toMin(b.start_time);
+        const found = days.find((x) => x.date === b.work_date);
+        if (found) {
+          found.min += add;
+          found.bonus = true;
+        } else {
+          days.push({
+            date: b.work_date,
+            inT: b.start_time.slice(0, 5),
+            outT: b.end_time.slice(0, 5),
+            min: add,
+            bonus: true,
+          });
+        }
+      }
+      return { name: s.name, code: s.code, days };
+    });
+    saveBlob(`bang-truc-${month}.xlsx`, buildTimesheet(month, persons));
+  }
+
   function exportSummary() {
     download(`bao-cao-tong-hop-${month}.csv`, [
       ['STT', 'Mã SV', 'Họ tên', 'Phút theo điểm danh', 'Phút giờ bù', 'Tổng phút', 'Tổng thời gian'],
@@ -362,11 +394,14 @@ export default function Report() {
               <strong>{fmt(totalAll)}</strong>. Hãy kiểm tra kỹ giờ bù trước khi xuất.
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
-              <button className="primary-btn" type="button" onClick={exportSummary}>
-                Tải bảng tổng hợp
+              <button className="primary-btn" type="button" onClick={exportTimesheet}>
+                Tải bảng trực (Excel)
               </button>
-              <button className="primary-btn" type="button" onClick={exportDetail}>
-                Tải bảng chi tiết
+              <button className="secondary-btn" type="button" onClick={exportSummary}>
+                Tải tổng hợp (CSV)
+              </button>
+              <button className="secondary-btn" type="button" onClick={exportDetail}>
+                Tải chi tiết (CSV)
               </button>
               <button className="secondary-btn" type="button" onClick={() => setConfirming(false)}>
                 Quay lại
