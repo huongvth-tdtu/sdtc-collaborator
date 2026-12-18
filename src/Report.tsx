@@ -60,25 +60,6 @@ function hm(v: string) {
   });
 }
 
-function tsvCell(v: string | number) {
-  return String(v).replace(/[\t\r\n]+/g, ' ');
-}
-
-// Xuất UTF-16 có BOM, phân cách bằng Tab: Excel (mọi vùng/ngôn ngữ) mở ra đúng tiếng Việt.
-function download(name: string, lines: (string | number)[][]) {
-  const text = lines.map((l) => l.map(tsvCell).join('\t')).join('\r\n');
-  const buf = new Uint16Array(text.length + 1);
-  buf[0] = 0xfeff;
-  for (let i = 0; i < text.length; i++) buf[i + 1] = text.charCodeAt(i);
-  const blob = new Blob([buf], { type: 'text/csv;charset=utf-16le' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 export default function Report() {
   const today = new Date().toLocaleDateString('sv-SE', {
     timeZone: 'Asia/Ho_Chi_Minh',
@@ -250,28 +231,6 @@ export default function Report() {
     saveBlob(`bang-truc-${month}.xlsx`, buildTimesheet(month, persons));
   }
 
-  function exportSummary() {
-    download(`bao-cao-tong-hop-${month}.csv`, [
-      ['STT', 'Mã SV', 'Họ tên', 'Phút theo điểm danh', 'Phút giờ bù', 'Tổng phút', 'Tổng thời gian'],
-      ...list.map((s, i) => [i + 1, s.code, s.name, s.sys, s.bonus, s.sys + s.bonus, fmt(s.sys + s.bonus)]),
-    ]);
-  }
-
-  function exportDetail() {
-    const out: (string | number)[][] = [
-      ['Mã SV', 'Họ tên', 'Ngày', 'Loại', 'Giờ vào', 'Giờ ra', 'Ca', 'Phút', 'Ghi chú'],
-    ];
-    for (const s of list) {
-      for (const d of s.days.sort((a, b) => a.date.localeCompare(b.date))) {
-        out.push([s.code, s.name, dmy(d.date), 'Điểm danh', hm(d.inT), hm(d.outT), d.shifts.join('+'), d.min, '']);
-      }
-      for (const b of s.bonuses) {
-        out.push([s.code, s.name, dmy(b.work_date), 'Giờ bù', b.start_time.slice(0, 5), b.end_time.slice(0, 5), '', toMin(b.end_time) - toMin(b.start_time), b.note ?? '']);
-      }
-    }
-    download(`bao-cao-chi-tiet-${month}.csv`, out);
-  }
-
   return (
     <>
       <section className="panel">
@@ -396,12 +355,6 @@ export default function Report() {
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
               <button className="primary-btn" type="button" onClick={exportTimesheet}>
                 Tải bảng trực (Excel)
-              </button>
-              <button className="secondary-btn" type="button" onClick={exportSummary}>
-                Tải tổng hợp (CSV)
-              </button>
-              <button className="secondary-btn" type="button" onClick={exportDetail}>
-                Tải chi tiết (CSV)
               </button>
               <button className="secondary-btn" type="button" onClick={() => setConfirming(false)}>
                 Quay lại
