@@ -52,7 +52,6 @@ export function buildTimesheet(month: string, people: TimesheetPerson[]): Blob {
   people.forEach((p, i) => {
     const top = rows.length;
     const days = p.days.slice().sort((a, b) => a.date.localeCompare(b.date));
-    const total = days.reduce((n, d) => n + d.min, 0);
 
     const rDate = blank();
     const rIn = blank();
@@ -65,7 +64,7 @@ export function buildTimesheet(month: string, people: TimesheetPerson[]): Blob {
       style: 2,
     };
     rTot[1] = {
-      text: `Tổng thời gian\n${Math.floor(total / 60)} giờ ${String(total % 60).padStart(2, '0')} phút`,
+      text: 'Tổng thời gian',
       style: 4,
     };
 
