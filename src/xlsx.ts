@@ -159,7 +159,7 @@ export function buildXlsx(sheet: Sheet): Blob {
     { name: 'xl/worksheets/sheet1.xml', text: sheetXml },
   ].map((f) => ({ name: f.name, data: enc.encode(f.text) }));
 
-  return new Blob(zip(files), {
+  return new Blob(zip(files) as BlobPart[], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
 }
