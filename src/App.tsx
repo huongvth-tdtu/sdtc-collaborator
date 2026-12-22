@@ -41,6 +41,15 @@ type Attendance = {
   note: string | null;
 };
 
+type SchedRow = {
+  reg_id: string;
+  user_id: string;
+  full_name: string;
+  day_of_week: number;
+  shift_id: number;
+  excused: boolean;
+};
+
 type Settings = {
   office_lat: number | null;
   office_lng: number | null;
@@ -148,6 +157,12 @@ export default function App() {
   const [lng, setLng] = useState('');
   const [radius, setRadius] = useState('100');
   const [editing, setEditing] = useState(false);
+  const [sched, setSched] = useState<SchedRow[]>([]);
+  const [offIds, setOffIds] = useState<string[]>([]);
+  const [offReason, setOffReason] = useState('');
+  const [addUser, setAddUser] = useState('');
+  const [addDay, setAddDay] = useState(1);
+  const [addShifts, setAddShifts] = useState<number[]>([]);
 
   const isAdmin = profile?.role === 'admin';
   const week = weeks.find((w) => w.id === weekId);
@@ -292,6 +307,21 @@ export default function App() {
     setLng(String(cfg.office_lng ?? ''));
     setRadius(String(cfg.radius_m));
   }
+
+  useEffect(() => {
+    async function loadSched() {
+      const w = weeks.find((x) => x.id === weekId);
+      if (!profile || profile.role === 'admin' || !w || !w.published) {
+        setSched([]);
+        return;
+      }
+      const { data, error } = await supabase.rpc('get_week_schedule', {
+        p_week: weekId,
+      });
+      if (!error) setSched((data || []) as SchedRow[]);
+    }
+    loadSched();
+  }, [weekId, weeks, attendance, profile]);
 
   useEffect(() => {
     if (profile) {
@@ -451,6 +481,41 @@ export default function App() {
 
       await loadAll();
       setMessage(String(data));
+    });
+  }
+
+  async function sendOff() {
+    if (!offIds.length) return;
+    if (!offReason.trim()) {
+      setError('Hãy ghi lý do báo vắng');
+      return;
+    }
+    await run(async () => {
+      const { error } = await supabase.rpc('request_day_off', {
+        p_reg_ids: offIds,
+        p_reason: offReason.trim(),
+      });
+      if (error) throw error;
+      setOffIds([]);
+      setOffReason('');
+      await loadAll();
+      setMessage('Đã báo vắng, admin sẽ nhận được thông báo');
+    });
+  }
+
+  async function adminAdd() {
+    if (!week || !addUser || !addShifts.length) return;
+    await run(async () => {
+      const { error } = await supabase.rpc('admin_add_registration', {
+        p_week: week.id,
+        p_user: addUser,
+        p_day: addDay,
+        p_shifts: addShifts,
+      });
+      if (error) throw error;
+      setAddShifts([]);
+      await loadAll();
+      setMessage('Đã thêm CTV vào ca, CTV sẽ nhận được thông báo');
     });
   }
 
@@ -837,6 +902,67 @@ export default function App() {
                             );
                           }
 
+                          if (week.published) {
+                            const rows = sched.filter(
+                              (x) =>
+                                x.day_of_week === i + 1 && x.shift_id === s.id
+                            );
+                            const date = dateOf(week.start_date, i);
+                            return (
+                              <div className="cell" key={key}>
+                                {rows.map((x) => {
+                                  if (x.user_id !== profile.id) {
+                                    return (
+                                      <button
+                                        key={x.reg_id}
+                                        disabled
+                                        className="tag official"
+                                        style={
+                                          x.excused
+                                            ? { textDecoration: 'line-through' }
+                                            : undefined
+                                        }
+                                      >
+                                        {x.full_name}
+                                      </button>
+                                    );
+                                  }
+                                  const att = getAttendance(x.reg_id);
+                                  const canOff =
+                                    !x.excused &&
+                                    date >= todayVN() &&
+                                    (!att || att.status === 'scheduled');
+                                  return (
+                                    <button
+                                      key={x.reg_id}
+                                      disabled={busy || !canOff}
+                                      className={`tag ${
+                                        x.excused
+                                          ? 'pending'
+                                          : offIds.includes(x.reg_id)
+                                          ? 'chosen'
+                                          : 'approved'
+                                      }`}
+                                      onClick={() =>
+                                        setOffIds((old) =>
+                                          old.includes(x.reg_id)
+                                            ? old.filter((v) => v !== x.reg_id)
+                                            : [...old, x.reg_id]
+                                        )
+                                      }
+                                    >
+                                      {x.excused
+                                        ? 'Đã báo vắng'
+                                        : offIds.includes(x.reg_id)
+                                        ? '✓ Chọn nghỉ'
+                                        : `✓ ${x.full_name} (bạn)`}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            );
+                          }
+
                           const item = editing
                             ? undefined
                             : items.find((r) => r.user_id === profile.id);
@@ -884,6 +1010,132 @@ export default function App() {
                     ))}
                   </div>
                 </div>
+
+                {!isAdmin && week.published && (
+                  <div style={{ marginTop: 12 }}>
+                    {!offIds.length ? (
+                      <p className="muted">
+                        Cần nghỉ? Bấm vào một hoặc nhiều ca của bạn (có chữ
+                        "bạn") để báo vắng.
+                      </p>
+                    ) : (
+                      <div className="info">
+                        Báo vắng <strong>{offIds.length} ca</strong>:
+                        <div style={{ marginTop: 4 }}>
+                          {offIds
+                            .map((id) => sched.find((x) => x.reg_id === id))
+                            .filter((x): x is SchedRow => !!x)
+                            .sort((p, q) =>
+                              `${p.day_of_week}${p.shift_id}`.localeCompare(
+                                `${q.day_of_week}${q.shift_id}`
+                              )
+                            )
+                            .map((x) => (
+                              <div key={x.reg_id}>
+                                {days[x.day_of_week - 1]}{' '}
+                                {displayDate(week.start_date, x.day_of_week - 1).slice(0, 5)}{' '}
+                                · Ca {x.shift_id}
+                              </div>
+                            ))}
+                        </div>
+                        <input
+                          style={{ marginTop: 8 }}
+                          value={offReason}
+                          maxLength={300}
+                          placeholder="Lý do báo vắng (bắt buộc)"
+                          onChange={(e) => setOffReason(e.target.value)}
+                        />
+                        <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
+                          <button
+                            className="primary-btn"
+                            disabled={busy}
+                            onClick={sendOff}
+                          >
+                            {busy ? 'Đang gửi...' : 'Gửi báo vắng'}
+                          </button>
+                          <button
+                            className="secondary-btn"
+                            disabled={busy}
+                            onClick={() => {
+                              setOffIds([]);
+                              setOffReason('');
+                            }}
+                          >
+                            Hủy
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    <p className="muted" style={{ marginTop: 8 }}>
+                      Chưa có tên trong lịch? Nhắn admin để được thêm vào ca.
+                    </p>
+                  </div>
+                )}
+
+                {isAdmin && (week.published || !week.registration_open) && (
+                  <details style={{ marginTop: 12 }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 700 }}>
+                      Thêm CTV vào ca (đăng ký trễ)
+                    </summary>
+                    <div style={{ marginTop: 8, display: 'grid', gap: 8 }}>
+                      <select
+                        value={addUser}
+                        onChange={(e) => setAddUser(e.target.value)}
+                      >
+                        <option value="">Chọn CTV</option>
+                        {profiles
+                          .filter((p) => p.role === 'staff' && p.active)
+                          .map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.full_name}
+                            </option>
+                          ))}
+                      </select>
+
+                      <select
+                        value={addDay}
+                        onChange={(e) => setAddDay(Number(e.target.value))}
+                      >
+                        {days.map((d, i) => (
+                          <option key={d} value={i + 1}>
+                            {d} · {displayDate(week.start_date, i).slice(0, 5)}
+                          </option>
+                        ))}
+                      </select>
+
+                      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                        {shifts.map((s) => (
+                          <label
+                            key={s.id}
+                            style={{ display: 'flex', gap: 6, alignItems: 'center' }}
+                          >
+                            <input
+                              type="checkbox"
+                              style={{ width: 'auto' }}
+                              checked={addShifts.includes(s.id)}
+                              onChange={() =>
+                                setAddShifts((old) =>
+                                  old.includes(s.id)
+                                    ? old.filter((v) => v !== s.id)
+                                    : [...old, s.id]
+                                )
+                              }
+                            />
+                            Ca {s.id} ({s.start}–{s.end})
+                          </label>
+                        ))}
+                      </div>
+
+                      <button
+                        className="primary-btn"
+                        disabled={busy || !addUser || !addShifts.length}
+                        onClick={adminAdd}
+                      >
+                        Thêm vào ca
+                      </button>
+                    </div>
+                  </details>
+                )}
 
                 {!week.published && isAdmin && (
                   <div className="actions">
