@@ -1,0 +1,75 @@
+/* Decor theo mùa. Bật/tắt theo ngày trong Season.tsx (danh sách SEASONS). */
+
+.season-snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+.season-snow b {
+  position: absolute;
+  top: -30px;
+  font-weight: 400;
+  opacity: 0.85;
+  animation: season-fall linear infinite;
+}
+@keyframes season-fall {
+  to { transform: translateY(110vh) translateX(40px) rotate(360deg); }
+}
+
+/* Dây đèn ở mép dưới tiêu đề */
+:root[data-season] .header { position: relative; }
+:root[data-season] .header::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 16px;
+  pointer-events: none;
+  background-repeat: repeat-x;
+  animation: season-twinkle 1.6s infinite alternate;
+}
+@keyframes season-twinkle { from { opacity: .5; } to { opacity: 1; } }
+
+/* ===== Giáng sinh ===== */
+:root[data-season="xmas"] {
+  --accent: #c62828;
+  --accent-strong: #a31f1f;
+  --accent-tint: #fdeaea;
+}
+:root[data-season="xmas"] .header {
+  background: linear-gradient(165deg, #0a2a20, #0f3d2e);
+}
+:root[data-season="xmas"] .header h1::after { content: " 🎄"; }
+:root[data-season="xmas"] .header::after {
+  background-image:
+    radial-gradient(circle at 14px 8px, #ff3b3b 0 4px, transparent 5px),
+    radial-gradient(circle at 42px 8px, #ffd54a 0 4px, transparent 5px),
+    radial-gradient(circle at 70px 8px, #3ddc84 0 4px, transparent 5px),
+    radial-gradient(circle at 98px 8px, #4aa8ff 0 4px, transparent 5px);
+  background-size: 112px 16px;
+}
+
+/* ===== Tết ===== */
+:root[data-season="tet"] {
+  --accent: #d4a017;
+  --accent-strong: #9a7000;
+  --accent-tint: #fff6dc;
+}
+:root[data-season="tet"] .header {
+  background: linear-gradient(165deg, #7a0e0e, #a31515);
+}
+:root[data-season="tet"] .header h1::after { content: " 🧧"; }
+:root[data-season="tet"] .header::after {
+  background-image:
+    radial-gradient(ellipse at 14px 7px, #ffd54a 0 4px, transparent 5px),
+    radial-gradient(ellipse at 42px 7px, #ffc107 0 4px, transparent 5px),
+    radial-gradient(ellipse at 70px 7px, #ffd54a 0 4px, transparent 5px),
+    radial-gradient(ellipse at 98px 7px, #ffc107 0 4px, transparent 5px);
+  background-size: 112px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-snow { display: none; }
+  :root[data-season] .header::after { animation: none; }
+}
