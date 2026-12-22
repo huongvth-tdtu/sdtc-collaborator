@@ -879,9 +879,23 @@ export default function App() {
                           if (isAdmin) {
                             return (
                               <div className="cell" key={key}>
-                                {items.map((r) => (
+                                {items.map((r) => {
+                                  const off =
+                                    week.published &&
+                                    getAttendance(r.id)?.status === 'excused';
+                                  return (
                                   <button
                                     key={r.id}
+                                    title={off ? getAttendance(r.id)?.note ?? '' : undefined}
+                                    style={
+                                      off
+                                        ? {
+                                            background: '#fde8e8',
+                                            color: '#b42318',
+                                            textDecoration: 'line-through',
+                                          }
+                                        : undefined
+                                    }
                                     disabled={busy || week.published}
                                     className={`tag ${
                                       week.published
@@ -894,10 +908,16 @@ export default function App() {
                                     }`}
                                     onClick={() => toggle(r.id, true)}
                                   >
-                                    {r.status === 'approved' ? '✓ ' : ''}
+                                    {off
+                                      ? '✗ '
+                                      : r.status === 'approved'
+                                      ? '✓ '
+                                      : ''}
                                     {getName(r.user_id)}
+                                    {off ? ' (xin nghỉ)' : ''}
                                   </button>
-                                ))}
+                                  );
+                                })}
                               </div>
                             );
                           }
