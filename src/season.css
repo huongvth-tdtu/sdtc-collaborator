@@ -18,12 +18,12 @@
   to { transform: translateY(110vh) translateX(40px) rotate(360deg); }
 }
 
-/* Dây đèn ở mép dưới tiêu đề */
+/* Dây đèn ở mép trên tiêu đề */
 :root[data-season] .header { position: relative; }
 :root[data-season] .header::after {
   content: "";
   position: absolute;
-  left: 0; right: 0; bottom: 0;
+  left: 0; right: 0; top: 0;
   height: 16px;
   pointer-events: none;
   background-repeat: repeat-x;
