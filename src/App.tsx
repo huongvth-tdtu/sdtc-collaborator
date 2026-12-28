@@ -59,8 +59,8 @@ type Settings = {
 const days = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
 
 const shifts = [
-  { id: 1, start: '07:30', end: '09:00' },
-  { id: 2, start: '09:00', end: '11:30' },
+  { id: 1, start: '07:30', end: '09:30' },
+  { id: 2, start: '09:30', end: '11:30' },
   { id: 3, start: '13:00', end: '15:00' },
   { id: 4, start: '15:00', end: '17:00' },
 ];
