@@ -1421,23 +1421,29 @@ export default function App() {
                         ))}
                       </select>
                     ) : (
-                      <button
-                        className="primary-btn full"
-                        disabled={
-                          busy || !['scheduled', 'working'].includes(status)
-                        }
-                        onClick={() =>
-                          mark(r.id, status === 'working' ? 'out' : 'in')
-                        }
-                      >
-                        {busy
-                          ? 'Đang xử lý...'
-                          : status === 'working'
-                          ? 'GPS Check-out'
-                          : status === 'scheduled'
-                          ? 'GPS Check-in'
-                          : statusNames[status]}
-                      </button>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <button
+                          className="primary-btn"
+                          style={{ flex: 1 }}
+                          disabled={busy || status !== 'scheduled'}
+                          onClick={() => mark(r.id, 'in')}
+                        >
+                          {busy && status === 'scheduled'
+                            ? 'Đang xử lý...'
+                            : 'GPS Check-in'}
+                        </button>
+
+                        <button
+                          className="primary-btn"
+                          style={{ flex: 1 }}
+                          disabled={busy || status !== 'working'}
+                          onClick={() => mark(r.id, 'out')}
+                        >
+                          {busy && status === 'working'
+                            ? 'Đang xử lý...'
+                            : 'GPS Check-out'}
+                        </button>
+                      </div>
                     )}
 
                     {a?.note && <p className="muted">{a.note}</p>}
